@@ -337,3 +337,32 @@ El aspecto es semirrealista: una tarde de verano con sol bajo, polvo y humo de p
 - Voces: «¡Vive l'Empereur!» de los franceses y gritos de vecinos y soldados españoles.
 - Música tensa durante las oleadas, más tranquila en las pausas y épica en la huida.
 - Efectos de freesound.org y música libre de derechos.
+
+## Historias de usuario
+
+Veinte historias cubren el juego: once imprescindibles para cumplir el enunciado, siete importantes que lo hacen completo y dos deseables de ambientación. Todas siguen el formato «Como jugador quiero… para…».
+
+| ID | Como jugador quiero… | Para… | Criterios de aceptación | Prioridad |
+|---|---|---|---|---|
+| HU01 | un menú principal con Jugar, Récords, Opciones y Salir | empezar o ajustar el juego | Cada botón abre su pantalla; las opciones se guardan entre sesiones | Imprescindible |
+| HU02 | moverme en primera persona (andar, correr, agacharme, saltar) | desplazarme por la plaza y esquivar | Velocidades y estamina de la sección Jugador; no atraviesa paredes ni barricadas | Imprescindible |
+| HU03 | disparar y recargar armas de chispa | defender la plaza | Cada arma usa sus valores de la tabla; sin munición no dispara; cada disparo deja humo | Imprescindible |
+| HU04 | recibir daño, regenerarme y poder morir | sentir el peligro | Regenera tras 5 s sin daño; con vida 0 aparece la pantalla de derrota | Imprescindible |
+| HU05 | enfrentarme a oleadas cada vez más duras | tener un reto creciente | Composición según la tabla de oleadas; campana al inicio; pausa de 20 s; F la adelanta | Imprescindible |
+| HU06 | que los enemigos rompan barricadas y me persigan | tener que reaccionar en varios frentes | Siguen los estados de la IA clásica; un tablón cada 1,5 s; persiguen por NavMesh | Imprescindible |
+| HU07 | reparar barricadas | frenar a los enemigos y ganar puntos | Mantener E repone un tablón y da 10 puntos, como mucho 100 por oleada | Imprescindible |
+| HU08 | ganar puntos y verlos en pantalla | saber cuánto puedo gastar | Puntos según su tabla; el HUD se actualiza al momento | Imprescindible |
+| HU09 | comprar armas y munición en la herrería | descubrir armas mejores | Catálogo según la oleada; no deja comprar sin puntos; aviso al llegar un arma nueva | Imprescindible |
+| HU10 | mejorar mis armas en la herrería | que sigan sirviendo en oleadas altas | Dos niveles en orden; el efecto se aplica; el arma muestra el grabado | Importante |
+| HU11 | comprar bebidas en la taberna | conseguir ventajas para toda la partida | Cuatro bebidas con su efecto; icono en el HUD; el remedio se gasta al usarse | Importante |
+| HU12 | disparar el cañón de Agustina | salvar una situación desesperada | Listo en las oleadas 3, 5, 7 y 9; cono de 30 m y 25°; cámara propia del cañón | Importante |
+| HU13 | un zapador que intente volar barricadas sin que le vea | tener que vigilar toda la plaza | El modelo coloca la carga en más de la mitad de intentos contra el jugador falso y evita su vista; si falla, usa la IA clásica | Importante |
+| HU14 | tiradores, granaderos y coraceros | que cada oleada pida una táctica distinta | Comportamientos de la tabla de enemigos; aparecen en su oleada | Importante |
+| HU15 | un jefe en la oleada 10 | tener un clímax antes de la huida | El oficial tiene 1.500 de vida, dos fases y escolta; da 1.000 puntos | Importante |
+| HU16 | huir por una zona nueva tras la oleada 10 | ganar la partida | El portón se abre; contador de 150 s; victoria al cruzar la barricada amiga; derrota si el contador llega a 0 | Imprescindible |
+| HU17 | ver mi puntuación, mis récords y volver a jugar | intentar mejorar | Puntuación según la fórmula; top 5 en JSON; al reiniciar todo vuelve al estado inicial y no quedan enemigos ni efectos | Imprescindible |
+| HU18 | pausar la partida | atender algo sin perder | Esc detiene el juego; Reanudar, Opciones y Abandonar funcionan | Importante |
+| HU19 | una ambientación con introducción, campanas, tambores y voces | sentirme en el Sitio de 1808 | Introducción que se puede saltar; sonidos de la sección de audio | Deseable |
+| HU20 | cambios en el mapa (brecha del convento, humo del incendio) | que la plaza no se haga monótona | La brecha se abre en la oleada 6 con una explosión; el humo reduce la visibilidad en esa oleada | Deseable |
+
+Cada historia se divide en varios commits pequeños, recogidos en [TAREAS.md](TAREAS.md).
