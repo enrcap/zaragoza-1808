@@ -23,11 +23,11 @@ La primera entrega es el diseño: el repositorio de GitHub con el GDD, el UML, l
 | 2. Historias y requisitos | `docs: historias de usuario HU01–HU20 con criterios de aceptación` | Tabla de historias con prioridad | Hecho |
 | 2. Historias y requisitos | `docs: tareas y commits de cada historia` | Este documento | Hecho |
 | 2. Historias y requisitos | `docs: requisitos, restricciones y trazabilidad con el enunciado` | Requisitos funcionales y no funcionales | Hecho |
-| 3. UML | `docs(uml): clases del núcleo` | `docs/uml/` con el `.drawio` y su PNG: GameManager, GameEvents, WaveManager, SpawnManager, ScoreManager, SaveSystem | Pendiente |
-| 3. UML | `docs(uml): clases de jugador, armas y mundo` | PlayerController, WeaponHolder, Weapon, WeaponStats, IInteractable, PerkEffect | Pendiente |
-| 3. UML | `docs(uml): clases de enemigos e IA` | Enemy, IEnemyBrain, FsmBrain, SapperAgentBrain | Pendiente |
-| 3. UML | `docs(uml): estados del GameManager y del enemigo` | Diagramas de estados | Pendiente |
-| 3. UML | `docs: justificación de la arquitectura y los patrones` | Por qué cada patrón y dónde se usa | Pendiente |
+| 3. UML | `docs(uml): clases del núcleo` | `docs/uml/` con el `.drawio` y su PNG: GameManager, GameEvents, WaveManager, SpawnManager, ScoreManager, SaveSystem | Hecho |
+| 3. UML | `docs(uml): clases de jugador, armas y mundo` | PlayerController, WeaponHolder, Weapon, WeaponStats, IInteractable, PerkEffect | Hecho |
+| 3. UML | `docs(uml): clases de enemigos e IA` | Enemy, IEnemyBrain, FsmBrain, SapperAgentBrain | Hecho |
+| 3. UML | `docs(uml): estados del GameManager y del enemigo` | Diagramas de estados | Hecho |
+| 3. UML | `docs: justificación de la arquitectura y los patrones` | Por qué cada patrón y dónde se usa | Hecho |
 | 4. Esqueleto (opcional) | `feat: esqueleto de clases e interfaces del UML` | Clases vacías que compilan, sin lógica | Pendiente |
 | 5. Entrega | `docs: README con enlaces al GDD y al UML` | Portada del repositorio | Pendiente |
 | 5. Entrega | Etiqueta `v0.1-diseno` | Exportar el GDD y el UML a PDF y subirlos a Moodle | Pendiente |

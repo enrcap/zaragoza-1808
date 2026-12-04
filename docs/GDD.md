@@ -338,6 +338,68 @@ El aspecto es semirrealista: una tarde de verano con sol bajo, polvo y humo de p
 - Música tensa durante las oleadas, más tranquila en las pausas y épica en la huida.
 - Efectos de freesound.org y música libre de derechos.
 
+## Arquitectura técnica y patrones
+
+El código se organiza en cinco módulos que se comunican mediante un bus de eventos, y todos los valores de juego viven en ScriptableObjects. Los diagramas UML están en [`docs/uml/`](uml/) (un `.drawio` editable y su PNG por diagrama).
+
+| Módulo | Clases principales |
+|---|---|
+| Núcleo | `GameManager` (Singleton + State), `GameEvents` (Observer), `ScoreManager`, `SaveSystem`, `WaveManager`, `SpawnManager` (Factory + Object Pool), `AudioManager` (Singleton) |
+| Jugador | `PlayerController`, `PlayerHealth` (`IDamageable`), `PlayerInteractor`, `WeaponHolder` |
+| Armas y mundo | `Weapon` (abstracta) con `HitscanWeapon`, `ShotgunWeapon` y `MeleeWeapon`; `WeaponStats` con las mejoras como Decorator; `IInteractable` (herrería, taberna, barricada, cañón, portón de huida); `PerkEffect` (Strategy, una por bebida) |
+| Enemigos | `Enemy` (`IDamageable`, `IPoolable`) con un `IEnemyBrain` (Strategy): `FsmBrain` (State + NavMesh) o `SapperAgentBrain` (ML-Agents, solo el zapador) |
+| Interfaz | `HUDView`, `MenuView`, `ResultsView`. Solo escuchan `GameEvents`; el código de juego no conoce la UI |
+
+### Diagramas
+
+**Núcleo e interfaz** · [nucleo.drawio](uml/nucleo.drawio)
+
+![Clases del núcleo](uml/nucleo.png)
+
+**Jugador, armas y mundo** · [jugador_armas_mundo.drawio](uml/jugador_armas_mundo.drawio)
+
+![Clases de jugador, armas y mundo](uml/jugador_armas_mundo.png)
+
+**Enemigos e IA** · [enemigos_ia.drawio](uml/enemigos_ia.drawio)
+
+![Clases de enemigos e IA](uml/enemigos_ia.png)
+
+**Estados del GameManager** · [estados_gamemanager.drawio](uml/estados_gamemanager.drawio)
+
+![Estados del GameManager](uml/estados_gamemanager.png)
+
+**Estados del enemigo** · [estados_enemigo.drawio](uml/estados_enemigo.drawio)
+
+![Estados del enemigo](uml/estados_enemigo.png)
+
+Los enemigos no saben qué cerebro llevan: el zapador usa `SapperAgentBrain` y, si el modelo falla, se le asigna `FsmBrain` sin tocar nada más.
+
+### Patrones de diseño y justificación
+
+| Patrón | Dónde | Por qué |
+|---|---|---|
+| Singleton | `GameManager` y `AudioManager` | Un único punto de acceso al estado global; solo en gestores que existen una vez |
+| State | Fases del `GameManager` y `FsmBrain` de los enemigos | Cada fase o comportamiento es una clase con `Enter`, `Tick` y `Exit`; añadir uno no toca los demás |
+| Observer | `GameEvents` | Puntuación, UI y audio reaccionan a bajas, oleadas y compras sin que el código de juego los conozca |
+| Factory + Object Pool | `SpawnManager` y pools de proyectiles, granadas y efectos | Cumple el requisito de crear y destruir en cada partida sin picos de rendimiento; al reiniciar, todo vuelve al pool |
+| Strategy | `IEnemyBrain` (`FsmBrain` o `SapperAgentBrain`) y `PerkEffect` | Permite cambiar el cerebro del zapador y que cada bebida aplique su efecto sin cadenas de condicionales |
+| Decorator | `WeaponStats` y las mejoras de la herrería | Las mejoras se apilan sobre las estadísticas base del arma sin modificar su clase |
+
+#### Detalle de cada decisión
+
+- **Singleton.** `GameManager` sobrevive al cambio de escena entre `MainMenu` y `Game` y guarda la fase actual; `AudioManager` mantiene la música sonando entre escenas. Se limita a estos dos gestores para no convertir todo en estado global: el resto de componentes se enlazan por referencias del Inspector o por eventos.
+- **State.** Las ocho fases de la partida (`MainMenuState`, `IntroState`, `WaveActiveState`, `IntermissionState`, `EscapeState`, `VictoryState`, `DefeatState` y `ResultsState`) heredan de `GameState`. El enemigo hace lo mismo con `EnemyState` dentro de `FsmBrain`. Así cada estado tiene su lógica en un sitio y las transiciones son explícitas, como en los diagramas de estados; un `switch` gigante en `Update` crecería con cada enemigo nuevo.
+- **Observer.** `GameEvents` es una clase estática con eventos de C#. Quien produce algo (una baja, una oleada nueva, un cambio de munición) lanza el evento, y `ScoreManager`, `AudioManager` y las vistas se suscriben en `OnEnable` y se dan de baja en `OnDisable`. Esto cumple la regla de que el código de juego no conoce la UI y permite probar la lógica sin interfaz.
+- **Factory + Object Pool.** `SpawnManager` es el único sitio que crea enemigos: recibe un `EnemyData` y devuelve un `Enemy` listo, sacado de su `ObjectPool<Enemy>`. Proyectiles, granadas, humo y fogonazos usan pools del mismo tipo. Todo objeto reciclable implementa `IPoolable` para reiniciarse al salir y al volver. Con hasta 24 enemigos vivos y humo en cada disparo, instanciar y destruir provocaría picos del recolector de basura; además, el reinicio de partida se reduce a devolver todo a los pools.
+- **Strategy.** `Enemy` delega su comportamiento en un `IEnemyBrain`. El zapador lleva `SapperAgentBrain` (que hereda de `Agent` de ML-Agents) y, si el modelo `.onnx` no está o falla, se le pone un `FsmBrain` sin cambiar `Enemy`. Las bebidas siguen la misma idea: cada `PerkData` apunta a un `PerkEffect` que aplica su efecto, y la taberna solo llama a `Apply`.
+- **Decorator.** `WeaponStats` es la abstracción de daño, recarga y tiros por carga. `BaseWeaponStats` lee los valores del `WeaponData` y cada mejora comprada envuelve las estadísticas actuales en un `UpgradeStats` con su `UpgradeData`. Las dos mejoras se apilan en orden y, al sustituir el arma, se descartan junto con ella.
+
+### Interfaces y datos
+
+- **Interfaces:** `IDamageable` (jugador, enemigos, barricadas), `IInteractable` (herrería, taberna, barricada, cañón, portón), `IEnemyBrain`, `IPoolable`.
+- **ScriptableObjects:** `WeaponData`, `EnemyData`, `WaveData`, `PerkData` y `UpgradeData`.
+- **Escenas:** `MainMenu`, `Game` (plaza y ruta de huida) y `SapperTraining` (solo para entrenar).
+
 ## Historias de usuario
 
 Veinte historias cubren el juego: once imprescindibles para cumplir el enunciado, siete importantes que lo hacen completo y dos deseables de ambientación. Todas siguen el formato «Como jugador quiero… para…».
