@@ -11,6 +11,7 @@ Proyecto final de Paradigmas y Técnicas de Programación (ICAI), hecho en Unity
 | Documento | Contenido |
 |---|---|
 | [Documento de diseño (GDD)](docs/GDD.md) | Visión, ambientación, mecánicas, enemigos, oleadas, mapa, interfaz, arte y audio, arquitectura, historias de usuario, requisitos y plan de trabajo |
+| [Plan de trabajo en pareja](docs/PLAN.md) | Reparto entre Enrique y Álvaro por historias, orden de fases y flujo de git hacia `main` |
 | [Tareas y commits](docs/TAREAS.md) | Commits de la primera entrega y de cada historia de usuario, por fases |
 | [Arquitectura y patrones](docs/GDD.md#arquitectura-técnica-y-patrones) | Módulos, patrones de diseño y su justificación |
 | [CLAUDE.md](CLAUDE.md) | Instrucciones de trabajo con Claude Code |
