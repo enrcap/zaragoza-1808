@@ -38,4 +38,4 @@ ml/config/          configuración de entrenamiento del zapador
 ## Integrantes
 
 - Enrique Capella Magallón
-- _Por completar_
+- Álvaro Bilbao Pardo
