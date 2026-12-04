@@ -284,3 +284,56 @@ Toda la defensa ocurre en una sola zona, la Plaza del Portillo, de unos 60 × 45
 **Ruta de huida.** Unos 200 m desde el portón de San Pablo hasta la barricada amiga: calleja con barricadas en llamas, patio interior de una casa y calle final con soldados españoles. Es lineal, para que el jugador no se pierda con el contador en marcha.
 
 La NavMesh se hornea para la plaza y para la ruta de huida por separado. Las barricadas llevan obstáculos de NavMesh (`NavMeshObstacle`) que se desactivan cuando se rompen.
+
+## Interfaz y menús
+
+La interfaz es mínima para no romper la inmersión: un menú principal sobre la plaza en llamas, un HUD discreto y una pantalla de resultados.
+
+| Pantalla | Contenido |
+|---|---|
+| Menú principal | Jugar, Récords, Opciones, Créditos y Salir. De fondo, la plaza con humo y una cámara lenta. |
+| Introducción | Fecha y lugar («Zaragoza, 2 de julio de 1808») y dos frases de contexto. Se puede saltar. |
+| Opciones | Sensibilidad del ratón, campo de visión, volumen general, de música y de efectos. Se guardan entre partidas. |
+| Récords | Las 5 mejores puntuaciones con fecha, oleada y si se ganó. |
+| Pausa | Reanudar, Opciones y Abandonar (vuelve al menú). |
+| Resultados | Victoria o derrota y su motivo, puntuación final, estadísticas, aviso de nuevo récord, Jugar de nuevo y Menú. |
+
+### HUD durante la partida
+
+- Abajo a la izquierda: número de oleada en grande y, durante la pausa, la cuenta atrás.
+- Abajo a la derecha: puntos, tiros cargados y munición de reserva.
+- Iconos de las bebidas compradas y estado del cañón (listo o en recarga).
+- Centro: punto de mira, marcador de impacto y texto de interacción («Mantén E — Trabuco — 1.250»).
+- Indicador de la dirección del daño recibido y borde rojo según la vida.
+- En la huida: contador de 150 s y el objetivo («Llega a la barricada amiga»).
+- Avisos breves: «Nuevo en la herrería», «Zapador en la barricada este».
+
+La interfaz se hace con uGUI y una tipografía de estilo imprenta del siglo XIX.
+
+## Arte, audio y render (URP)
+
+El aspecto es semirrealista: una tarde de verano con sol bajo, polvo y humo de pólvora, hecho en URP con assets de la Asset Store y animaciones de Mixamo.
+
+### Arte
+
+- **Escenario:** packs de pueblo mediterráneo o español compatibles con URP (piedra, ladrillo, teja, madera). La iglesia y la puerta del Portillo se montan con piezas modulares.
+- **Personajes:** soldados con uniforme napoleónico, a ser posible. Si no hay assets buenos, se usan soldados genéricos con los materiales recoloreados (casaca azul francesa, correaje blanco). El herrero, la tabernera y los soldados españoles salen de packs de aldeanos.
+- **Animaciones:** Mixamo (andar, correr, bayoneta, disparo, lanzar granada, morir, martillear, servir).
+- **Armas:** modelos de armas de chispa de la Asset Store o de Sketchfab con licencia que permita su uso.
+- **Comprobación:** todo asset debe ser compatible con URP; los que salgan rosas se convierten con el Render Pipeline Converter o pasando su material a URP/Lit.
+
+### Render en URP
+
+- Un Volume global con tonemapping ACES, ajuste de color cálido, bloom para los fogonazos, viñeta y grano suave.
+- Niebla de URP y partículas de humo que se quedan flotando tras cada disparo.
+- Una sola luz direccional (el sol) con iluminación horneada en la plaza. Los fogonazos son partículas con bloom y una luz puntual muy breve, sin abusar de luces dinámicas.
+- Decals de impacto en paredes y fuego en las barricadas de la huida.
+- Objetivo: 60 fps en un portátil de gama media con 24 enemigos en pantalla.
+
+### Audio
+
+- La campana de la iglesia marca cada oleada; los tambores franceses anuncian por dónde llegan (audio 3D).
+- Armas de chispa: chasquido del pedernal y estampido, con eco en la plaza.
+- Voces: «¡Vive l'Empereur!» de los franceses y gritos de vecinos y soldados españoles.
+- Música tensa durante las oleadas, más tranquila en las pausas y épica en la huida.
+- Efectos de freesound.org y música libre de derechos.
