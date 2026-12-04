@@ -367,6 +367,44 @@ Veinte historias cubren el juego: once imprescindibles para cumplir el enunciado
 
 Cada historia se divide en varios commits pequeños, recogidos en [TAREAS.md](TAREAS.md).
 
+## Requisitos y restricciones
+
+El diseño cumple los 4 requisitos obligatorios del videojuego y 2 de los 3 deseables; el multijugador local se descarta a propósito.
+
+### Trazabilidad con el enunciado
+
+| Requisito del enunciado | Cómo se cumple | Historias |
+|---|---|---|
+| 1. Menú principal | Menú con Jugar, Récords, Opciones, Créditos y Salir | HU01 |
+| 2. Bucle cerrado (jugar, victoria, derrota, volver a jugar) | Oleadas → huida → victoria; muerte o tiempo → derrota; Jugar de nuevo reinicia todo | HU04, HU16, HU17 |
+| 3. Sistema de puntuaciones | Puntos para gastar, puntuación final y top 5 guardado | HU08, HU17 |
+| 4. Oponentes con IA programada | Máquinas de estados con NavMesh y zapador entrenado con ML-Agents | HU06, HU13, HU14, HU15 |
+| 5. (Deseable) Componentes creados y destruidos en cada partida | Enemigos, proyectiles, granadas, humo y efectos que salen del pool y vuelven a él; barricadas que se rompen y se reparan | HU05, HU07, HU17 |
+| 6. (Deseable) Personajes con animaciones | Soldados, herrero, tabernera y soldados españoles animados con Mixamo | HU06, HU09, HU11 |
+| 7. (Deseable) Multijugador local | No se incluye: el juego está pensado para un jugador | — |
+
+**Requisitos del proyecto:** trabajo en pareja; repositorio de GitHub con la documentación y el código; diagrama UML con la arquitectura y los patrones justificados; esta descripción del objetivo, las mecánicas y las condiciones de victoria y derrota.
+
+### Requisitos funcionales
+
+Son las historias de usuario HU01–HU20 con sus criterios de aceptación (sección anterior). Las once imprescindibles cubren los requisitos obligatorios del enunciado.
+
+### Requisitos no funcionales
+
+- 60 fps en un portátil de gama media con 24 enemigos en pantalla.
+- Partida completa de 20–25 minutos.
+- Sin errores ni objetos sobrantes tras 5 reinicios seguidos; el uso de memoria no crece entre partidas.
+- Valores de armas, enemigos, oleadas y bebidas en ScriptableObjects, editables sin tocar código.
+- El zapador debe funcionar también sin el modelo entrenado.
+
+### Restricciones
+
+- Entrega del juego compilado el 10 de enero de 2027; dos personas.
+- Unity 6000.6.8f1 con URP en los dos ordenadores; la versión de ML-Agents se fija al principio y no se cambia.
+- Assets gratuitos o baratos y con licencia que permita su uso.
+- El entrenamiento se hace en los ordenadores propios, así que debe caber en unas horas.
+- Repositorio con `.gitignore` de Unity y Git LFS para modelos, texturas y audio.
+
 ## Plan de trabajo
 
 El juego se construye en seis fases de una semana aproximadamente, con el entrenamiento del zapador en paralelo para que no bloquee nada. La entrega es el 10 de enero de 2027.

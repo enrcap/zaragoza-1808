@@ -22,7 +22,7 @@ La primera entrega es el diseño: el repositorio de GitHub con el GDD, el UML, l
 | 1. Descripción | `docs(GDD): interfaz, arte, audio y URP` | Pantallas, HUD y estilo visual | Hecho |
 | 2. Historias y requisitos | `docs: historias de usuario HU01–HU20 con criterios de aceptación` | Tabla de historias con prioridad | Hecho |
 | 2. Historias y requisitos | `docs: tareas y commits de cada historia` | Este documento | Hecho |
-| 2. Historias y requisitos | `docs: requisitos, restricciones y trazabilidad con el enunciado` | Requisitos funcionales y no funcionales | Pendiente |
+| 2. Historias y requisitos | `docs: requisitos, restricciones y trazabilidad con el enunciado` | Requisitos funcionales y no funcionales | Hecho |
 | 3. UML | `docs(uml): clases del núcleo` | `docs/uml/` con el `.drawio` y su PNG: GameManager, GameEvents, WaveManager, SpawnManager, ScoreManager, SaveSystem | Pendiente |
 | 3. UML | `docs(uml): clases de jugador, armas y mundo` | PlayerController, WeaponHolder, Weapon, WeaponStats, IInteractable, PerkEffect | Pendiente |
 | 3. UML | `docs(uml): clases de enemigos e IA` | Enemy, IEnemyBrain, FsmBrain, SapperAgentBrain | Pendiente |
