@@ -12,8 +12,8 @@ La primera entrega es el diseño: el repositorio de GitHub con el GDD, el UML, l
 |---|---|---|---|
 | 0. Repositorio | `chore: crear repositorio con README y .gitignore de Unity` | README con nombre, descripción corta e integrantes | Hecho |
 | 0. Repositorio | `chore: configurar Git LFS` | `.gitattributes` para modelos, texturas, audio y `.onnx` | Hecho |
-| 0. Repositorio | `chore: proyecto Unity 6000.6.8f1 con plantilla URP` | Carpetas `Packages` y `ProjectSettings` | Pendiente |
-| 0. Repositorio | `chore: paquetes Input System y AI Navigation` | Instalados desde el Package Manager | Pendiente |
+| 0. Repositorio | `chore: proyecto Unity 6000.6.8f1 con plantilla URP` | Carpetas `Packages` y `ProjectSettings` | Hecho |
+| 0. Repositorio | `chore: paquetes Input System y AI Navigation` | Instalados desde el Package Manager | Hecho |
 | 0. Repositorio | `chore: estructura de carpetas de Assets/_Project` | Scripts, Data, Prefabs, Scenes, Art, Audio y ML | Hecho |
 | 0. Repositorio | `docs: CLAUDE.md con instrucciones para Claude Code` | Arquitectura, estilo de código y forma de trabajar | Hecho |
 | 1. Descripción | `docs: GDD con visión, ambientación y bucle de partida` | `docs/GDD.md` con las primeras secciones, victoria y derrota | Hecho |
