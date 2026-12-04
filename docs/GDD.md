@@ -191,3 +191,96 @@ Hay dos contadores: los puntos, que se ganan y se gastan durante la partida, y l
 **Récords.** Se guardan las 5 mejores puntuaciones en un archivo JSON local, con fecha, oleada alcanzada y si se ganó. Se consultan desde el menú principal.
 
 Todos los valores de esta sección y de las armas son un punto de partida y se ajustarán probando el juego.
+
+## Enemigos e IA
+
+La horda usa IA clásica (NavMesh y máquinas de estados) y solo el zapador usa un modelo entrenado con ML-Agents. Si el modelo falla, el zapador pasa a usar la IA clásica y el juego sigue funcionando.
+
+| Enemigo | Vida | Velocidad | Comportamiento | Desde | IA |
+|---|---|---|---|---|---|
+| Fusilero de línea | 100 | 3 m/s | Rompe la barricada más cercana y ataca a bayoneta | Oleada 1 | Máquina de estados |
+| Tirador (voltigeur) | 80 | 3,5 m/s | Se para a 20–30 m, dispara (poco preciso), recarga 3 s y cambia de posición | Oleada 2 | Máquina de estados |
+| Zapador | 80 | 4,5 m/s | Intenta llegar a una barricada sin ser visto y la vuela entera con una carga | Oleada 3 | ML-Agents |
+| Granadero | 200 | 2,5 m/s | Lanza granadas de mecha corta a barricadas y al jugador desde 15 m | Oleada 5 | Máquina de estados |
+| Coracero | 400 | 2 m/s | Muy resistente; ataca a sable y hace retroceder al jugador | Oleada 7 | Máquina de estados |
+| Oficial (jefe) | 1.500 | 3 m/s | Llega con 4 coraceros, dispara con pistola, ataca a sable y acelera a los enemigos cercanos | Oleada 10 | Máquina de estados con 2 fases |
+
+La vida de todos los enemigos sube un 8 % por oleada. Al morir hacen su animación de muerte, desaparecen a los 5 s y vuelven al pool.
+
+### IA clásica: estados de un enemigo cuerpo a cuerpo
+
+1. **Aparecer:** sale de un punto de aparición al final de una calle.
+2. **Avanzar:** va por NavMesh hasta la barricada que tiene asignada.
+3. **Romper barricada:** arranca un tablón cada 1,5 s. Si el jugador está a menos de 3 m al otro lado, le ataca a través del hueco.
+4. **Perseguir:** con la barricada abierta, entra en la plaza y persigue al jugador por NavMesh.
+5. **Atacar:** a menos de 2 m, ataca cada 1,2 s; si el jugador se aleja, vuelve a Perseguir.
+6. **Morir:** desde cualquier estado, al llegar su vida a 0.
+
+El tirador sustituye los pasos 3–5 por Buscar posición → Apuntar → Disparar → Recargar → Buscar posición. El oficial pasa a su segunda fase con la mitad de la vida: deja la pistola y carga a sable.
+
+### Zapador con ML-Agents
+
+El objetivo del agente es llegar a una barricada y colocar la carga pasando el menor tiempo posible a la vista del jugador. Solo aprende a moverse; colocar la carga y explotar es código normal.
+
+- **Observaciones:** dirección y distancia a la barricada objetivo, su velocidad, posición del jugador respecto a él, hacia dónde mira el jugador, si está dentro de su campo de visión (ángulo + raycast) y un sensor de rayos 3D que detecta paredes, coberturas, barricadas y al jugador.
+- **Acciones (discretas):** moverse (adelante, atrás, izquierda, derecha o quieto), girar (izquierda, derecha o nada) y modo (normal, agachado o correr).
+- **Recompensas:** +1 al colocar la carga; −1 si muere; −0,01 por cada paso visible para el jugador; −0,0005 por paso para que no se quede quieto.
+- **Entrenamiento:** en una escena aparte con una plaza simplificada, coberturas en posiciones aleatorias y un «jugador falso» que barre la vista y dispara si ve al zapador 0,75 s seguidos. Se usan unas 16 copias de la arena en paralelo con PPO.
+- **Currículo:** primero sin jugador, después con un jugador lento y al final con uno rápido.
+- **En el juego:** el modelo `.onnx` se carga en modo solo inferencia. Como la plaza real no es igual que la de entrenamiento, se entrena con varias distribuciones de coberturas para que generalice.
+
+## Oleadas y huida
+
+La partida tiene 10 oleadas de 8 a 36 enemigos, cada una con alguna novedad, y después una huida de 150 s. Las oleadas se definen como datos (un ScriptableObject por oleada), así que equilibrarlas no exige tocar código.
+
+| Oleada | Fusileros | Tiradores | Zapadores | Granaderos | Coraceros | Total | Novedad |
+|---|---|---|---|---|---|---|---|
+| 1 | 8 | 0 | 0 | 0 | 0 | 8 | Introducción; la herrería vende carabina y fusil |
+| 2 | 10 | 2 | 0 | 0 | 0 | 12 | Aparecen los tiradores |
+| 3 | 12 | 3 | 1 | 0 | 0 | 16 | Primer zapador; cañón listo; llega el trabuco |
+| 4 | 14 | 4 | 2 | 0 | 0 | 20 | — |
+| 5 | 13 | 4 | 2 | 3 | 0 | 22 | Granaderos; cañón listo; llega el rifle Baker |
+| 6 | 15 | 5 | 3 | 3 | 0 | 26 | Humo de un incendio que reduce la visibilidad |
+| 7 | 14 | 5 | 3 | 4 | 2 | 28 | Coraceros; cañón listo; llega el Girardoni |
+| 8 | 16 | 6 | 4 | 4 | 2 | 32 | — |
+| 9 | 17 | 6 | 5 | 5 | 3 | 36 | Cañón listo |
+| 10 | 12 | 4 | 3 | 3 | 4 | 26 + oficial | Jefe: el oficial con su escolta de coraceros |
+
+### Ritmo de una oleada
+
+- La campana de la iglesia del Portillo marca el inicio, y los tambores franceses suenan por la calle por la que llegan los primeros.
+- Como mucho hay 24 enemigos vivos a la vez. Aparece uno cada 1,5 s en la oleada 1 y cada 0,8 s en la 10.
+- Entre oleadas hay 20 s de pausa para comprar y reparar; con F se empieza antes.
+
+### Fase de huida
+
+1. Al caer el último enemigo de la oleada 10, una explosión abre el portón de San Pablo y un soldado grita «¡Retirada a la segunda línea!».
+2. Empieza el contador de 150 s. La herrería y la taberna dejan de estar disponibles.
+3. El jugador recorre unos 200 m en tres tramos: una calleja con barricadas ardiendo, el patio interior de una casa y la calle final.
+4. Los enemigos aparecen sin parar por delante y por detrás (uno cada 2 s, como mucho 12 vivos). El cañón no se puede usar.
+5. En la calle final, soldados españoles tras la barricada amiga cubren con fuego. Al cruzar la barricada se gana la partida.
+
+## Mapa
+
+Toda la defensa ocurre en una sola zona, la Plaza del Portillo, de unos 60 × 45 m. La única zona nueva es la ruta de huida, que se abre al final.
+
+| Elemento | Dónde | Para qué sirve |
+|---|---|---|
+| Puerta del Portillo | Lado oeste | Entrada principal de enemigos; da a la batería |
+| Batería con el cañón | Junto a la puerta, sobre un terraplén de sacos | Cañón de Agustina, apuntando a la calle de entrada |
+| Iglesia del Portillo | Lado norte | Referencia visual; su campana marca las oleadas |
+| Herrería | Lado sur, bajo un porche | Armas, munición y mejoras |
+| Taberna | Lado este | Bebidas |
+| 6 ventanas y portones tapiados | Repartidos por las fachadas | Barricadas que los enemigos rompen y el jugador repara |
+| Carros, sacos y escombros | Centro de la plaza | Coberturas y obstáculos para moverse |
+| Portón de San Pablo | Esquina noreste | Cerrado hasta el final; da a la ruta de huida |
+
+### Puntos de aparición de enemigos
+
+- Calle de entrada por la puerta del Portillo (la principal).
+- Calleja del oeste y calleja del sur.
+- Brecha del convento: se abre en la oleada 6 tras una explosión y añade una entrada nueva por el este.
+
+**Ruta de huida.** Unos 200 m desde el portón de San Pablo hasta la barricada amiga: calleja con barricadas en llamas, patio interior de una casa y calle final con soldados españoles. Es lineal, para que el jugador no se pierda con el contador en marcha.
+
+La NavMesh se hornea para la plaza y para la ruta de huida por separado. Las barricadas llevan obstáculos de NavMesh (`NavMeshObstacle`) que se desactivan cuando se rompen.
