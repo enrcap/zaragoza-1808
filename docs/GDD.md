@@ -366,3 +366,45 @@ Veinte historias cubren el juego: once imprescindibles para cumplir el enunciado
 | HU20 | cambios en el mapa (brecha del convento, humo del incendio) | que la plaza no se haga monótona | La brecha se abre en la oleada 6 con una explosión; el humo reduce la visibilidad en esa oleada | Deseable |
 
 Cada historia se divide en varios commits pequeños, recogidos en [TAREAS.md](TAREAS.md).
+
+## Plan de trabajo
+
+El juego se construye en seis fases de una semana aproximadamente, con el entrenamiento del zapador en paralelo para que no bloquee nada. La entrega es el 10 de enero de 2027.
+
+```mermaid
+gantt
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+    section Desarrollo
+    Base jugable                  :2026-12-05, 2026-12-13
+    Enemigos y oleadas            :2026-12-14, 2026-12-20
+    Zapador con ML-Agents         :2026-12-18, 2027-01-02
+    Herrería, taberna y cañón     :2026-12-21, 2026-12-27
+    Huida, jefe y resultados      :2026-12-28, 2027-01-03
+    Arte, audio y pulido          :2027-01-02, 2027-01-09
+    Entrega                       :milestone, 2027-01-10, 0d
+```
+
+Las fiestas de Navidad caen en mitad del plan; conviene que la base jugable y los enemigos estén terminados antes del 21 de diciembre.
+
+| Fase | Tareas | Historias |
+|---|---|---|
+| Base jugable | Proyecto URP en Unity 6000.6.8f1 y repositorio con Git LFS; plaza en bloques grises; PlayerController, PlayerHealth y pistola; GameManager con sus estados; menú principal, opciones y pausa | HU01–HU04, HU18 |
+| Enemigos y oleadas | Enemy con FsmBrain y NavMesh; barricadas que se rompen y se reparan; WaveManager con WaveData; SpawnManager y pools; ScoreManager y HUD | HU05–HU08 |
+| Zapador con ML-Agents | Escena SapperTraining con jugador falso; observaciones, acciones y recompensas; entrenamiento por currículo; exportar el `.onnx` e integrarlo con FsmBrain como respaldo | HU13 |
+| Herrería, taberna y cañón | Resto de armas; WeaponStats y mejoras; bebidas; cañón de Agustina; tiradores y granaderos | HU09–HU12, HU14 |
+| Huida, jefe y resultados | Coraceros y oficial; portón y ruta de huida con contador; pantalla de resultados; SaveSystem y récords; reinicio completo | HU14–HU17 |
+| Arte, audio y pulido | Assets definitivos y Volume de URP; humo, sonido e introducción; brecha del convento; balance; prueba de 5 reinicios seguidos; build final | HU19, HU20 |
+| Entrega | Juego compilado y documentación en GitHub | — |
+
+Los commits de cada fase, con su tipo y estado, están en [TAREAS.md](TAREAS.md).
+
+### Decisiones pendientes
+
+Quedan cinco decisiones por cerrar; ninguna cambia el diseño, pero conviene resolverlas la primera semana.
+
+- Versión exacta de ML-Agents, la misma en los dos ordenadores y compatible con Unity 6000.6.8f1.
+- Assets de soldados con uniforme de época: buscar opciones o asumir soldados genéricos recoloreados.
+- Reparto de trabajo entre los dos (por ejemplo, uno jugador, armas y tiendas; otro enemigos, IA y ML-Agents).
+- Confirmar con el profesor el cambio de proyecto, si ya se entregó la primera parte con otra idea.
+- Valores de balance definitivos, tras las primeras partidas de prueba.
