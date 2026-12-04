@@ -29,7 +29,7 @@ La primera entrega es el diseño: el repositorio de GitHub con el GDD, el UML, l
 | 3. UML | `docs(uml): estados del GameManager y del enemigo` | Diagramas de estados | Hecho |
 | 3. UML | `docs: justificación de la arquitectura y los patrones` | Por qué cada patrón y dónde se usa | Hecho |
 | 4. Esqueleto (opcional) | `feat: esqueleto de clases e interfaces del UML` | Clases vacías que compilan, sin lógica | Hecho |
-| 5. Entrega | `docs: README con enlaces al GDD y al UML` | Portada del repositorio | Pendiente |
+| 5. Entrega | `docs: README con enlaces al GDD y al UML` | Portada del repositorio | Hecho |
 | 5. Entrega | Etiqueta `v0.1-diseno` | Exportar el GDD y el UML a PDF y subirlos a Moodle | Pendiente |
 
 ## Desarrollo: commits por historia
